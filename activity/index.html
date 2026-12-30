@@ -14,7 +14,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html,body{height:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 main{height:100%;min-height:30rem;max-width:32rem;margin:0 auto;padding:1rem;display:flex;flex-direction:column;gap:1rem}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.75rem}
 h1{margin:0;font-size:1.125rem;font-weight:700}
 #remaining{margin:0;color:var(--quiet);font-variant-numeric:tabular-nums}
 #card{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);border-radius:1.25rem;overflow:hidden auto}
@@ -28,6 +28,11 @@ h1{margin:0;font-size:1.125rem;font-weight:700}
 .word.fresh{animation:reveal .3s ease both}
 @keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 button{flex:none;min-height:4rem;border:0;border-radius:1.25rem;background:var(--ink);color:var(--ground);font-family:inherit;font-size:1.25rem;font-weight:700;cursor:pointer;touch-action:manipulation}
+.deck{display:flex;align-items:center;gap:.75rem;text-align:right}
+#reshuffle{min-height:2.75rem;padding:0 .9rem;border-radius:.75rem;background:transparent;color:var(--ink);border:1px solid var(--quiet);font-size:.95rem;font-weight:600;white-space:nowrap}
+#reshuffle[hidden]{display:none}
+#reshuffle.confirming{background:var(--mime);border-color:var(--mime);color:var(--card)}
+button:disabled{opacity:.6;cursor:default}
 button:active{transform:scale(.985)}
 button:focus-visible{outline:3px solid var(--draw);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.row{transition:none}.word.fresh{animation:none}button:active{transform:none}}
@@ -35,7 +40,7 @@ button:focus-visible{outline:3px solid var(--draw);outline-offset:3px}
 </head>
 <body>
 <main>
-<header><h1>Három szó</h1><p id="remaining"></p></header>
+<header><h1>Három szó</h1><div class="deck"><p id="remaining"></p><button id="reshuffle" type="button" hidden>Újrakeverés</button></div></header>
 <section id="card" aria-live="polite" aria-label="Kihúzott lap">
 <div class="row draw" data-activity="draw"><p class="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>Rajzolás</p><p class="points"></p><p class="word"></p></div>
 <div class="row describe" data-activity="describe"><p class="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>Körülírás</p><p class="points"></p><p class="word"></p></div>
@@ -107,7 +112,17 @@ function drawCard() {
   saveState();
   render(true);
 }
+function clearCard() {
+  for (const row of document.querySelectorAll(".row")) {
+    row.style.flexGrow = "";
+    row.querySelector(".points").textContent = "";
+    row.querySelector(".word").textContent = "";
+  }
+}
 function render(isFresh) {
+  if (state.currentIds.length === 0) clearCard();
+  cancelReshuffle();
+  reshuffleButton.hidden = state.usedIds.size === 0;
   for (const id of state.currentIds) {
     const word = wordsById.get(id);
     const row = document.querySelector(`[data-activity="${word.activity}"]`);
@@ -126,6 +141,26 @@ function render(isFresh) {
     remaining === 0 ? "Újrakeverem és húzok" : state.currentIds.length ? "Következő lap" : "Húzok egy lapot";
 }
 const drawButton = document.getElementById("draw-card");
+const reshuffleButton = document.getElementById("reshuffle");
+const CONFIRM_TIMEOUT_MS = 4000;
+let confirmTimer;
+function cancelReshuffle() {
+  clearTimeout(confirmTimer);
+  reshuffleButton.classList.remove("confirming");
+  reshuffleButton.textContent = "Újrakeverés";
+}
+function reshuffle() {
+  state = { usedIds: new Set(), currentIds: [] };
+  saveState();
+  render(false);
+}
+// Két koppintás kell hozzá, hogy játék közben véletlenül ne induljon újra a pakli
+reshuffleButton.addEventListener("click", () => {
+  if (reshuffleButton.classList.contains("confirming")) return reshuffle();
+  reshuffleButton.classList.add("confirming");
+  reshuffleButton.textContent = "Biztosan?";
+  confirmTimer = setTimeout(cancelReshuffle, CONFIRM_TIMEOUT_MS);
+});
 async function start() {
   drawButton.disabled = true;
   drawButton.textContent = "Szavak betöltése…";
