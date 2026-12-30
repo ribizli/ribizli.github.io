@@ -44,312 +44,32 @@ button:focus-visible{outline:3px solid var(--draw);outline-offset:3px}
 <button id="draw-card" type="button">Húzok egy lapot</button>
 </main>
 <script>
-// Szóadatbázis. Az id-k állandók: új szó mindig új id-t kapjon.
-const WORDS = [
-{"id": 1, "text": "fűnyíró", "activity": "draw", "points": 3, "category": "tárgy"},
-{"id": 2, "text": "hajszárító", "activity": "draw", "points": 3, "category": "tárgy"},
-{"id": 3, "text": "görkorcsolya", "activity": "draw", "points": 3, "category": "tárgy"},
-{"id": 4, "text": "esernyő", "activity": "draw", "points": 3, "category": "tárgy"},
-{"id": 5, "text": "dugóhúzó", "activity": "draw", "points": 3, "category": "tárgy"},
-{"id": 6, "text": "porszívó", "activity": "draw", "points": 3, "category": "tárgy"},
-{"id": 7, "text": "távcső", "activity": "draw", "points": 3, "category": "tárgy"},
-{"id": 8, "text": "flamingó", "activity": "draw", "points": 3, "category": "állat"},
-{"id": 9, "text": "sündisznó", "activity": "draw", "points": 3, "category": "állat"},
-{"id": 10, "text": "polip", "activity": "draw", "points": 3, "category": "állat"},
-{"id": 11, "text": "teve", "activity": "draw", "points": 3, "category": "állat"},
-{"id": 12, "text": "kenguru", "activity": "draw", "points": 3, "category": "állat"},
-{"id": 13, "text": "kürtőskalács", "activity": "draw", "points": 3, "category": "étel"},
-{"id": 14, "text": "lángos", "activity": "draw", "points": 3, "category": "étel"},
-{"id": 15, "text": "sushi", "activity": "draw", "points": 3, "category": "étel"},
-{"id": 16, "text": "görögdinnye", "activity": "draw", "points": 3, "category": "étel"},
-{"id": 17, "text": "világítótorony", "activity": "draw", "points": 3, "category": "hely"},
-{"id": 18, "text": "vidámpark", "activity": "draw", "points": 3, "category": "hely"},
-{"id": 19, "text": "lakatlan sziget", "activity": "draw", "points": 3, "category": "hely"},
-{"id": 20, "text": "temető", "activity": "draw", "points": 3, "category": "hely"},
-{"id": 21, "text": "szivárvány", "activity": "draw", "points": 3, "category": "természet"},
-{"id": 22, "text": "vulkán", "activity": "draw", "points": 3, "category": "természet"},
-{"id": 23, "text": "napfogyatkozás", "activity": "draw", "points": 3, "category": "természet"},
-{"id": 24, "text": "tornádó", "activity": "draw", "points": 3, "category": "természet"},
-{"id": 25, "text": "kaktusz", "activity": "draw", "points": 3, "category": "természet"},
-{"id": 26, "text": "varrógép", "activity": "draw", "points": 4, "category": "tárgy"},
-{"id": 27, "text": "lánctalp", "activity": "draw", "points": 4, "category": "tárgy"},
-{"id": 28, "text": "homokóra", "activity": "draw", "points": 4, "category": "tárgy"},
-{"id": 29, "text": "kávéfőző", "activity": "draw", "points": 4, "category": "tárgy"},
-{"id": 30, "text": "golyóálló mellény", "activity": "draw", "points": 4, "category": "tárgy"},
-{"id": 31, "text": "gőzmozdony", "activity": "draw", "points": 4, "category": "tárgy"},
-{"id": 32, "text": "biztonsági öv", "activity": "draw", "points": 4, "category": "tárgy"},
-{"id": 33, "text": "búvár", "activity": "draw", "points": 4, "category": "ember"},
-{"id": 34, "text": "kéményseprő", "activity": "draw", "points": 4, "category": "ember"},
-{"id": 35, "text": "kötéltáncos", "activity": "draw", "points": 4, "category": "ember"},
-{"id": 36, "text": "sírásó", "activity": "draw", "points": 4, "category": "ember"},
-{"id": 37, "text": "tetováló", "activity": "draw", "points": 4, "category": "ember"},
-{"id": 38, "text": "hasbeszélő", "activity": "draw", "points": 4, "category": "ember"},
-{"id": 39, "text": "autómosó", "activity": "draw", "points": 4, "category": "hely"},
-{"id": 40, "text": "metróaluljáró", "activity": "draw", "points": 4, "category": "hely"},
-{"id": 41, "text": "szőlőhegy", "activity": "draw", "points": 4, "category": "hely"},
-{"id": 42, "text": "Lánchíd", "activity": "draw", "points": 4, "category": "hely"},
-{"id": 43, "text": "börtönudvar", "activity": "draw", "points": 4, "category": "hely"},
-{"id": 44, "text": "szauna", "activity": "draw", "points": 4, "category": "hely"},
-{"id": 45, "text": "Piroska és a farkas", "activity": "draw", "points": 4, "category": "kultúra"},
-{"id": 46, "text": "Titanic", "activity": "draw", "points": 4, "category": "kultúra"},
-{"id": 47, "text": "trójai faló", "activity": "draw", "points": 4, "category": "kultúra"},
-{"id": 48, "text": "Rubik-kocka", "activity": "draw", "points": 4, "category": "kultúra"},
-{"id": 49, "text": "sátorverés", "activity": "draw", "points": 4, "category": "tevékenység"},
-{"id": 50, "text": "ejtőernyőzés", "activity": "draw", "points": 4, "category": "tevékenység"},
-{"id": 51, "text": "lánykérés", "activity": "draw", "points": 4, "category": "tevékenység"},
-{"id": 52, "text": "költözés", "activity": "draw", "points": 4, "category": "tevékenység"},
-{"id": 53, "text": "töltött káposzta", "activity": "draw", "points": 4, "category": "étel"},
-{"id": 54, "text": "svédasztal", "activity": "draw", "points": 4, "category": "étel"},
-{"id": 55, "text": "koktélparti", "activity": "draw", "points": 4, "category": "étel"},
-{"id": 56, "text": "influenszer", "activity": "draw", "points": 5, "category": "ember"},
-{"id": 57, "text": "ingatlanügynök", "activity": "draw", "points": 5, "category": "ember"},
-{"id": 58, "text": "alvajáró", "activity": "draw", "points": 5, "category": "ember"},
-{"id": 59, "text": "potyautas", "activity": "draw", "points": 5, "category": "ember"},
-{"id": 60, "text": "túszejtő", "activity": "draw", "points": 5, "category": "ember"},
-{"id": 61, "text": "múzeumi teremőr", "activity": "draw", "points": 5, "category": "ember"},
-{"id": 62, "text": "csúcsforgalom", "activity": "draw", "points": 5, "category": "fogalom"},
-{"id": 63, "text": "névnap", "activity": "draw", "points": 5, "category": "fogalom"},
-{"id": 64, "text": "törésvonal", "activity": "draw", "points": 5, "category": "fogalom"},
-{"id": 65, "text": "hitelkártya", "activity": "draw", "points": 5, "category": "fogalom"},
-{"id": 66, "text": "árnyékkormány", "activity": "draw", "points": 5, "category": "fogalom"},
-{"id": 67, "text": "vakfolt", "activity": "draw", "points": 5, "category": "fogalom"},
-{"id": 68, "text": "dominóhatás", "activity": "draw", "points": 5, "category": "fogalom"},
-{"id": 69, "text": "lógatja az orrát", "activity": "draw", "points": 5, "category": "szólás"},
-{"id": 70, "text": "két legyet egy csapásra", "activity": "draw", "points": 5, "category": "szólás"},
-{"id": 71, "text": "tűt keres a szénakazalban", "activity": "draw", "points": 5, "category": "szólás"},
-{"id": 72, "text": "elefánt a porcelánboltban", "activity": "draw", "points": 5, "category": "szólás"},
-{"id": 73, "text": "kutyából nem lesz szalonna", "activity": "draw", "points": 5, "category": "szólás"},
-{"id": 74, "text": "zsákbamacska", "activity": "draw", "points": 5, "category": "szólás"},
-{"id": 75, "text": "Bermuda-háromszög", "activity": "draw", "points": 5, "category": "hely"},
-{"id": 76, "text": "feketepiac", "activity": "draw", "points": 5, "category": "hely"},
-{"id": 77, "text": "senki földje", "activity": "draw", "points": 5, "category": "hely"},
-{"id": 78, "text": "Csillagok háborúja", "activity": "draw", "points": 5, "category": "kultúra"},
-{"id": 79, "text": "A Gyűrűk Ura", "activity": "draw", "points": 5, "category": "kultúra"},
-{"id": 80, "text": "Toldi Miklós", "activity": "draw", "points": 5, "category": "kultúra"},
-{"id": 81, "text": "infláció", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 82, "text": "gravitáció", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 83, "text": "lelkiismeret", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 84, "text": "déjà vu", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 85, "text": "bürokrácia", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 86, "text": "demokrácia", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 87, "text": "üvegházhatás", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 88, "text": "adócsalás", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 89, "text": "örökkévalóság", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 90, "text": "kompromisszum", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 91, "text": "mesterséges intelligencia", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 92, "text": "honvágy", "activity": "draw", "points": 6, "category": "fogalom"},
-{"id": 93, "text": "kivágja a rezet", "activity": "draw", "points": 6, "category": "szólás"},
-{"id": 94, "text": "sok lúd disznót győz", "activity": "draw", "points": 6, "category": "szólás"},
-{"id": 95, "text": "lassan járj, tovább érsz", "activity": "draw", "points": 6, "category": "szólás"},
-{"id": 96, "text": "a pénz nem boldogít", "activity": "draw", "points": 6, "category": "szólás"},
-{"id": 97, "text": "falra hányt borsó", "activity": "draw", "points": 6, "category": "szólás"},
-{"id": 98, "text": "addig jár a korsó a kútra", "activity": "draw", "points": 6, "category": "szólás"},
-{"id": 99, "text": "Az ember tragédiája", "activity": "draw", "points": 6, "category": "kultúra"},
-{"id": 100, "text": "Az ezeregyéjszaka meséi", "activity": "draw", "points": 6, "category": "kultúra"},
-{"id": 101, "text": "párna", "activity": "describe", "points": 3, "category": "tárgy"},
-{"id": 102, "text": "bőrönd", "activity": "describe", "points": 3, "category": "tárgy"},
-{"id": 103, "text": "naptár", "activity": "describe", "points": 3, "category": "tárgy"},
-{"id": 104, "text": "ébresztőóra", "activity": "describe", "points": 3, "category": "tárgy"},
-{"id": 105, "text": "szemüveg", "activity": "describe", "points": 3, "category": "tárgy"},
-{"id": 106, "text": "tükör", "activity": "describe", "points": 3, "category": "tárgy"},
-{"id": 107, "text": "termosz", "activity": "describe", "points": 3, "category": "tárgy"},
-{"id": 108, "text": "szomszéd", "activity": "describe", "points": 3, "category": "ember"},
-{"id": 109, "text": "anyós", "activity": "describe", "points": 3, "category": "ember"},
-{"id": 110, "text": "postás", "activity": "describe", "points": 3, "category": "ember"},
-{"id": 111, "text": "fodrász", "activity": "describe", "points": 3, "category": "ember"},
-{"id": 112, "text": "lottónyertes", "activity": "describe", "points": 3, "category": "ember"},
-{"id": 113, "text": "csecsemő", "activity": "describe", "points": 3, "category": "ember"},
-{"id": 114, "text": "pezsgő", "activity": "describe", "points": 3, "category": "étel"},
-{"id": 115, "text": "gulyásleves", "activity": "describe", "points": 3, "category": "étel"},
-{"id": 116, "text": "csokoládé", "activity": "describe", "points": 3, "category": "étel"},
-{"id": 117, "text": "pálinka", "activity": "describe", "points": 3, "category": "étel"},
-{"id": 118, "text": "Balaton", "activity": "describe", "points": 3, "category": "hely"},
-{"id": 119, "text": "reptér", "activity": "describe", "points": 3, "category": "hely"},
-{"id": 120, "text": "konditerem", "activity": "describe", "points": 3, "category": "hely"},
-{"id": 121, "text": "kocsma", "activity": "describe", "points": 3, "category": "hely"},
-{"id": 122, "text": "horgászat", "activity": "describe", "points": 3, "category": "tevékenység"},
-{"id": 123, "text": "nyaralás", "activity": "describe", "points": 3, "category": "tevékenység"},
-{"id": 124, "text": "takarítás", "activity": "describe", "points": 3, "category": "tevékenység"},
-{"id": 125, "text": "futás", "activity": "describe", "points": 3, "category": "tevékenység"},
-{"id": 126, "text": "másnaposság", "activity": "describe", "points": 4, "category": "fogalom"},
-{"id": 127, "text": "határidő", "activity": "describe", "points": 4, "category": "fogalom"},
-{"id": 128, "text": "borravaló", "activity": "describe", "points": 4, "category": "fogalom"},
-{"id": 129, "text": "jelszó", "activity": "describe", "points": 4, "category": "fogalom"},
-{"id": 130, "text": "garancia", "activity": "describe", "points": 4, "category": "fogalom"},
-{"id": 131, "text": "albérlet", "activity": "describe", "points": 4, "category": "fogalom"},
-{"id": 132, "text": "túlóra", "activity": "describe", "points": 4, "category": "fogalom"},
-{"id": 133, "text": "leárazás", "activity": "describe", "points": 4, "category": "fogalom"},
-{"id": 134, "text": "babona", "activity": "describe", "points": 4, "category": "fogalom"},
-{"id": 135, "text": "házmester", "activity": "describe", "points": 4, "category": "ember"},
-{"id": 136, "text": "vőlegény", "activity": "describe", "points": 4, "category": "ember"},
-{"id": 137, "text": "bűvész", "activity": "describe", "points": 4, "category": "ember"},
-{"id": 138, "text": "nyomozó", "activity": "describe", "points": 4, "category": "ember"},
-{"id": 139, "text": "kém", "activity": "describe", "points": 4, "category": "ember"},
-{"id": 140, "text": "ügyvéd", "activity": "describe", "points": 4, "category": "ember"},
-{"id": 141, "text": "Macskafogó", "activity": "describe", "points": 4, "category": "kultúra"},
-{"id": 142, "text": "Mátyás király", "activity": "describe", "points": 4, "category": "kultúra"},
-{"id": 143, "text": "Sherlock Holmes", "activity": "describe", "points": 4, "category": "kultúra"},
-{"id": 144, "text": "Eurovízió", "activity": "describe", "points": 4, "category": "kultúra"},
-{"id": 145, "text": "Kleopátra", "activity": "describe", "points": 4, "category": "kultúra"},
-{"id": 146, "text": "Hortobágy", "activity": "describe", "points": 4, "category": "hely"},
-{"id": 147, "text": "szabadulószoba", "activity": "describe", "points": 4, "category": "hely"},
-{"id": 148, "text": "Las Vegas", "activity": "describe", "points": 4, "category": "hely"},
-{"id": 149, "text": "kaszinó", "activity": "describe", "points": 4, "category": "hely"},
-{"id": 150, "text": "okmányiroda", "activity": "describe", "points": 4, "category": "hely"},
-{"id": 151, "text": "társasjáték", "activity": "describe", "points": 4, "category": "tárgy"},
-{"id": 152, "text": "csillár", "activity": "describe", "points": 4, "category": "tárgy"},
-{"id": 153, "text": "füldugó", "activity": "describe", "points": 4, "category": "tárgy"},
-{"id": 154, "text": "lökhárító", "activity": "describe", "points": 4, "category": "tárgy"},
-{"id": 155, "text": "hőmérő", "activity": "describe", "points": 4, "category": "tárgy"},
-{"id": 156, "text": "kifogás", "activity": "describe", "points": 5, "category": "fogalom"},
-{"id": 157, "text": "irónia", "activity": "describe", "points": 5, "category": "fogalom"},
-{"id": 158, "text": "közhely", "activity": "describe", "points": 5, "category": "fogalom"},
-{"id": 159, "text": "ösztön", "activity": "describe", "points": 5, "category": "fogalom"},
-{"id": 160, "text": "alibi", "activity": "describe", "points": 5, "category": "fogalom"},
-{"id": 161, "text": "véletlen", "activity": "describe", "points": 5, "category": "fogalom"},
-{"id": 162, "text": "tekintély", "activity": "describe", "points": 5, "category": "fogalom"},
-{"id": 163, "text": "hagyomány", "activity": "describe", "points": 5, "category": "fogalom"},
-{"id": 164, "text": "nosztalgia", "activity": "describe", "points": 5, "category": "fogalom"},
-{"id": 165, "text": "placebo", "activity": "describe", "points": 5, "category": "fogalom"},
-{"id": 166, "text": "önjelölt", "activity": "describe", "points": 5, "category": "ember"},
-{"id": 167, "text": "hipochonder", "activity": "describe", "points": 5, "category": "ember"},
-{"id": 168, "text": "mecénás", "activity": "describe", "points": 5, "category": "ember"},
-{"id": 169, "text": "sznob", "activity": "describe", "points": 5, "category": "ember"},
-{"id": 170, "text": "pótmama", "activity": "describe", "points": 5, "category": "ember"},
-{"id": 171, "text": "bennfentes", "activity": "describe", "points": 5, "category": "ember"},
-{"id": 172, "text": "fényév", "activity": "describe", "points": 5, "category": "tudomány"},
-{"id": 173, "text": "evolúció", "activity": "describe", "points": 5, "category": "tudomány"},
-{"id": 174, "text": "algoritmus", "activity": "describe", "points": 5, "category": "tudomány"},
-{"id": 175, "text": "immunrendszer", "activity": "describe", "points": 5, "category": "tudomány"},
-{"id": 176, "text": "tektonikus lemez", "activity": "describe", "points": 5, "category": "tudomány"},
-{"id": 177, "text": "barokk", "activity": "describe", "points": 5, "category": "kultúra"},
-{"id": 178, "text": "happy end", "activity": "describe", "points": 5, "category": "kultúra"},
-{"id": 179, "text": "Rómeó és Júlia", "activity": "describe", "points": 5, "category": "kultúra"},
-{"id": 180, "text": "Nobel-díj", "activity": "describe", "points": 5, "category": "kultúra"},
-{"id": 181, "text": "paradoxon", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 182, "text": "karma", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 183, "text": "empátia", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 184, "text": "sors", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 185, "text": "abszurd", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 186, "text": "tabu", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 187, "text": "önirónia", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 188, "text": "erkölcs", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 189, "text": "metafora", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 190, "text": "hatalom", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 191, "text": "szabad akarat", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 192, "text": "egzisztencializmus", "activity": "describe", "points": 6, "category": "fogalom"},
-{"id": 193, "text": "entrópia", "activity": "describe", "points": 6, "category": "tudomány"},
-{"id": 194, "text": "relativitáselmélet", "activity": "describe", "points": 6, "category": "tudomány"},
-{"id": 195, "text": "tudatalatti", "activity": "describe", "points": 6, "category": "tudomány"},
-{"id": 196, "text": "kvantumfizika", "activity": "describe", "points": 6, "category": "tudomány"},
-{"id": 197, "text": "blokklánc", "activity": "describe", "points": 6, "category": "tudomány"},
-{"id": 198, "text": "a kivétel erősíti a szabályt", "activity": "describe", "points": 6, "category": "szólás"},
-{"id": 199, "text": "macska-egér játék", "activity": "describe", "points": 6, "category": "szólás"},
-{"id": 200, "text": "ördögi kör", "activity": "describe", "points": 6, "category": "szólás"},
-{"id": 201, "text": "fogmosás", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 202, "text": "borotválkozás", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 203, "text": "úszás", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 204, "text": "súlyemelés", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 205, "text": "szelfizés", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 206, "text": "vasalás", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 207, "text": "lovaglás", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 208, "text": "favágás", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 209, "text": "autóvezetés", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 210, "text": "jóga", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 211, "text": "teniszezés", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 212, "text": "hegedülés", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 213, "text": "hajmosás", "activity": "mime", "points": 3, "category": "tevékenység"},
-{"id": 214, "text": "gorilla", "activity": "mime", "points": 3, "category": "állat"},
-{"id": 215, "text": "pingvin", "activity": "mime", "points": 3, "category": "állat"},
-{"id": 216, "text": "kígyó", "activity": "mime", "points": 3, "category": "állat"},
-{"id": 217, "text": "csirke", "activity": "mime", "points": 3, "category": "állat"},
-{"id": 218, "text": "bika", "activity": "mime", "points": 3, "category": "állat"},
-{"id": 219, "text": "rák", "activity": "mime", "points": 3, "category": "állat"},
-{"id": 220, "text": "karmester", "activity": "mime", "points": 3, "category": "ember"},
-{"id": 221, "text": "boxoló", "activity": "mime", "points": 3, "category": "ember"},
-{"id": 222, "text": "zsonglőr", "activity": "mime", "points": 3, "category": "ember"},
-{"id": 223, "text": "balerina", "activity": "mime", "points": 3, "category": "ember"},
-{"id": 224, "text": "pincér", "activity": "mime", "points": 3, "category": "ember"},
-{"id": 225, "text": "robot", "activity": "mime", "points": 3, "category": "ember"},
-{"id": 226, "text": "bankrablás", "activity": "mime", "points": 4, "category": "tevékenység"},
-{"id": 227, "text": "szörfözés", "activity": "mime", "points": 4, "category": "tevékenység"},
-{"id": 228, "text": "pelenkázás", "activity": "mime", "points": 4, "category": "tevékenység"},
-{"id": 229, "text": "lufihajtogatás", "activity": "mime", "points": 4, "category": "tevékenység"},
-{"id": 230, "text": "bútorszerelés", "activity": "mime", "points": 4, "category": "tevékenység"},
-{"id": 231, "text": "rodeó", "activity": "mime", "points": 4, "category": "tevékenység"},
-{"id": 232, "text": "falmászás", "activity": "mime", "points": 4, "category": "tevékenység"},
-{"id": 233, "text": "csárdás", "activity": "mime", "points": 4, "category": "tevékenység"},
-{"id": 234, "text": "karaoke", "activity": "mime", "points": 4, "category": "tevékenység"},
-{"id": 235, "text": "parkolóhely-keresés", "activity": "mime", "points": 4, "category": "tevékenység"},
-{"id": 236, "text": "sebész", "activity": "mime", "points": 4, "category": "ember"},
-{"id": 237, "text": "vámpír", "activity": "mime", "points": 4, "category": "ember"},
-{"id": 238, "text": "divatmodell", "activity": "mime", "points": 4, "category": "ember"},
-{"id": 239, "text": "autóstoppos", "activity": "mime", "points": 4, "category": "ember"},
-{"id": 240, "text": "pókerjátékos", "activity": "mime", "points": 4, "category": "ember"},
-{"id": 241, "text": "szobafestő", "activity": "mime", "points": 4, "category": "ember"},
-{"id": 242, "text": "zombi", "activity": "mime", "points": 4, "category": "ember"},
-{"id": 243, "text": "légiutas-kísérő", "activity": "mime", "points": 4, "category": "ember"},
-{"id": 244, "text": "kidobóember", "activity": "mime", "points": 4, "category": "ember"},
-{"id": 245, "text": "teknős", "activity": "mime", "points": 4, "category": "állat"},
-{"id": 246, "text": "strucc", "activity": "mime", "points": 4, "category": "állat"},
-{"id": 247, "text": "lajhár", "activity": "mime", "points": 4, "category": "állat"},
-{"id": 248, "text": "denevér", "activity": "mime", "points": 4, "category": "állat"},
-{"id": 249, "text": "pók", "activity": "mime", "points": 4, "category": "állat"},
-{"id": 250, "text": "King Kong", "activity": "mime", "points": 4, "category": "kultúra"},
-{"id": 251, "text": "Mona Lisa", "activity": "mime", "points": 4, "category": "kultúra"},
-{"id": 252, "text": "Charlie Chaplin", "activity": "mime", "points": 4, "category": "kultúra"},
-{"id": 253, "text": "Szabadság-szobor", "activity": "mime", "points": 4, "category": "kultúra"},
-{"id": 254, "text": "Pinokkió", "activity": "mime", "points": 4, "category": "kultúra"},
-{"id": 255, "text": "Tarzan", "activity": "mime", "points": 4, "category": "kultúra"},
-{"id": 256, "text": "hidegfront", "activity": "mime", "points": 5, "category": "fogalom"},
-{"id": 257, "text": "tengeribetegség", "activity": "mime", "points": 5, "category": "fogalom"},
-{"id": 258, "text": "lámpaláz", "activity": "mime", "points": 5, "category": "fogalom"},
-{"id": 259, "text": "vakrandi", "activity": "mime", "points": 5, "category": "fogalom"},
-{"id": 260, "text": "fogfájás", "activity": "mime", "points": 5, "category": "fogalom"},
-{"id": 261, "text": "gyorshajtás", "activity": "mime", "points": 5, "category": "fogalom"},
-{"id": 262, "text": "áramszünet", "activity": "mime", "points": 5, "category": "fogalom"},
-{"id": 263, "text": "szerelmi háromszög", "activity": "mime", "points": 5, "category": "fogalom"},
-{"id": 264, "text": "telefonfüggőség", "activity": "mime", "points": 5, "category": "fogalom"},
-{"id": 265, "text": "lejárt szavatosság", "activity": "mime", "points": 5, "category": "fogalom"},
-{"id": 266, "text": "hipnotizőr", "activity": "mime", "points": 5, "category": "ember"},
-{"id": 267, "text": "bérgyilkos", "activity": "mime", "points": 5, "category": "ember"},
-{"id": 268, "text": "közlekedési rendőr", "activity": "mime", "points": 5, "category": "ember"},
-{"id": 269, "text": "kalauz", "activity": "mime", "points": 5, "category": "ember"},
-{"id": 270, "text": "méregkeverő", "activity": "mime", "points": 5, "category": "ember"},
-{"id": 271, "text": "parkolóőr", "activity": "mime", "points": 5, "category": "ember"},
-{"id": 272, "text": "lesül a bőr a képéről", "activity": "mime", "points": 5, "category": "szólás"},
-{"id": 273, "text": "kidobja a pénzt az ablakon", "activity": "mime", "points": 5, "category": "szólás"},
-{"id": 274, "text": "csípőből tüzel", "activity": "mime", "points": 5, "category": "szólás"},
-{"id": 275, "text": "ujja köré csavar valakit", "activity": "mime", "points": 5, "category": "szólás"},
-{"id": 276, "text": "kenyérre lehet kenni", "activity": "mime", "points": 5, "category": "szólás"},
-{"id": 277, "text": "Az éhezők viadala", "activity": "mime", "points": 5, "category": "kultúra"},
-{"id": 278, "text": "Cápa", "activity": "mime", "points": 5, "category": "kultúra"},
-{"id": 279, "text": "Micimackó", "activity": "mime", "points": 5, "category": "kultúra"},
-{"id": 280, "text": "Mátrix", "activity": "mime", "points": 5, "category": "kultúra"},
-{"id": 281, "text": "aki másnak vermet ás", "activity": "mime", "points": 6, "category": "szólás"},
-{"id": 282, "text": "kakukktojás", "activity": "mime", "points": 6, "category": "szólás"},
-{"id": 283, "text": "nem zörög a haraszt", "activity": "mime", "points": 6, "category": "szólás"},
-{"id": 284, "text": "alszik, mint a bunda", "activity": "mime", "points": 6, "category": "szólás"},
-{"id": 285, "text": "az idő pénz", "activity": "mime", "points": 6, "category": "szólás"},
-{"id": 286, "text": "itt van a kutya elásva", "activity": "mime", "points": 6, "category": "szólás"},
-{"id": 287, "text": "több is veszett Mohácsnál", "activity": "mime", "points": 6, "category": "szólás"},
-{"id": 288, "text": "ajándék lónak ne nézd a fogát", "activity": "mime", "points": 6, "category": "szólás"},
-{"id": 289, "text": "féltékenység", "activity": "mime", "points": 6, "category": "fogalom"},
-{"id": 290, "text": "kapuzárási pánik", "activity": "mime", "points": 6, "category": "fogalom"},
-{"id": 291, "text": "hála", "activity": "mime", "points": 6, "category": "fogalom"},
-{"id": 292, "text": "hiúság", "activity": "mime", "points": 6, "category": "fogalom"},
-{"id": 293, "text": "unalom", "activity": "mime", "points": 6, "category": "fogalom"},
-{"id": 294, "text": "kiégés", "activity": "mime", "points": 6, "category": "fogalom"},
-{"id": 295, "text": "súlytalanság", "activity": "mime", "points": 6, "category": "fogalom"},
-{"id": 296, "text": "bizalom", "activity": "mime", "points": 6, "category": "fogalom"},
-{"id": 297, "text": "lelkifurdalás", "activity": "mime", "points": 6, "category": "fogalom"},
-{"id": 298, "text": "Keresztapa", "activity": "mime", "points": 6, "category": "kultúra"},
-{"id": 299, "text": "Száz év magány", "activity": "mime", "points": 6, "category": "kultúra"},
-{"id": 300, "text": "Elfújta a szél", "activity": "mime", "points": 6, "category": "kultúra"}
-];
+// A szavak a words.json fájlból jönnek, az index.html mellől.
+const WORDS_URL = "words.json";
+let WORDS = [];
+let wordsById = new Map();
 const ACTIVITIES = ["draw", "describe", "mime"];
 const STORAGE_KEY = "harom-szo:v1";
-const wordsById = new Map(WORDS.map((word) => [word.id, word]));
+
+function isValidWord(word) {
+  return Number.isInteger(word?.id) && typeof word.text === "string" && word.text.trim() !== ""
+    && ACTIVITIES.includes(word.activity) && [3, 4, 5, 6].includes(word.points);
+}
+async function fetchWords() {
+  // no-cache: mindig rákérdez a szerverre, így a frissített fájl rögtön érvényes
+  const response = await fetch(WORDS_URL, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const uniqueWords = new Map();
+  for (const word of await response.json()) {
+    if (isValidWord(word) && !uniqueWords.has(word.id)) uniqueWords.set(word.id, word);
+    else console.warn("Kihagyott szó (hibás mező vagy ismétlődő id):", word);
+  }
+  const words = [...uniqueWords.values()];
+  if (!ACTIVITIES.every((activity) => words.some((word) => word.activity === activity))) {
+    throw new Error("Valamelyik tevékenységhez nincs szó");
+  }
+  return words;
+}
 
 function loadState() {
   try {
@@ -368,7 +88,7 @@ function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ usedIds: [...state.usedIds], currentIds: state.currentIds }));
   } catch { /* mentés nélkül is játszható */ }
 }
-const state = loadState();
+let state = { usedIds: new Set(), currentIds: [] };
 
 function unusedWords(activity) {
   return WORDS.filter((word) => word.activity === activity && !state.usedIds.has(word.id));
@@ -405,8 +125,25 @@ function render(isFresh) {
   document.getElementById("draw-card").textContent =
     remaining === 0 ? "Újrakeverem és húzok" : state.currentIds.length ? "Következő lap" : "Húzok egy lapot";
 }
-document.getElementById("draw-card").addEventListener("click", drawCard);
-render(false);
+const drawButton = document.getElementById("draw-card");
+async function start() {
+  drawButton.disabled = true;
+  drawButton.textContent = "Szavak betöltése…";
+  document.getElementById("remaining").textContent = "";
+  try {
+    WORDS = await fetchWords();
+    wordsById = new Map(WORDS.map((word) => [word.id, word]));
+    state = loadState();
+    render(false);
+  } catch (error) {
+    console.error(error);
+    document.getElementById("remaining").textContent = "Nem sikerült betölteni a szavakat";
+    drawButton.textContent = "Újrapróbálom";
+  }
+  drawButton.disabled = false;
+}
+drawButton.addEventListener("click", () => (WORDS.length ? drawCard() : start()));
+start();
 </script>
 </body>
 </html>
