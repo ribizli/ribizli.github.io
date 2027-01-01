@@ -65,9 +65,11 @@ td:last-child,th:last-child{font-weight:700;color:var(--ink)}
 .small .sheet,.sheet.small{height:8.5rem;min-height:0}.sheet.small .letter{font-size:5rem}.sheet.small .ring{width:9rem;height:7.6rem}
 .field{margin:0 0 .9rem}.field label{display:block;margin-bottom:.2rem}.field input{width:100%}
 .warn{color:var(--mark);font-size:.95rem}
-.one{width:5rem;flex:none!important;text-align:center;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
+.chips button{min-height:2.75rem;padding:.3rem .8rem;border:2px solid var(--line);border-radius:.6rem;background:none;text-align:left}
+.chips [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btn-t)}
+.chips :disabled{opacity:.5;cursor:default}
 .code{font-weight:800;font-size:2.6rem;letter-spacing:.12em;color:var(--ink);line-height:1.2}
-.answers li{padding:.5rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.answers b{display:block;font-size:1.3rem;color:var(--ink)}
 .msg{color:var(--mark);min-height:1.5em;margin:0}
 .link{background:none;border:0;padding:.6rem 0;text-decoration:underline;text-underline-offset:.2em;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.fresh .ring path{animation:none}}
@@ -82,9 +84,9 @@ const BASE=["Ország","Város","Fiú","Lány"];
 const POOL=["Folyó vagy tó","Hegy vagy hegység","Állat","Növény","Étel","Ital","Híres ember","Foglalkozás","Film vagy sorozat","Mesehős","Márka","Sport","Tárgy","Jármű","Ruhadarab","Hangszer","Zenekar vagy énekes","Könyv","Játék","Testrész","Zöldség vagy gyümölcs","Édesség","Szuperképesség","Ami a hűtőben van","Ami a hátizsákban van","Ami büdös","Ami kerek","Ami hangos","Ami a strandon van","Ajándék, aminek senki sem örül","Kifogás, miért nincs lecke","Amit a kutya megeszik"];
 const EASY="A B C D E F G H I J K L M N O P R S T U V Z".split(" ");
 const LETTERS={easy:EASY,mid:EASY.concat("Cs Gy Ny Sz Zs Ö".split(" ")),all:EASY.concat("Cs Gy Ny Sz Ty Zs Ö Ő Ü Ű Q W X Y".split(" "))};
-const KEY="orszag-varos-1",POINTS=[0,5,10,20];
+const MAX=8,KEY="orszag-varos-2",POINTS=[0,5,10,20];
 const app=document.getElementById("app"),bar=document.getElementById("bar");
-let S={phase:"setup",players:[],cats:[],count:7,base:true,custom:[],letters:"easy",secs:10,sound:true,used:[],letter:"",rounds:[],scores:[],cat:0,endAt:0,device:"phone",mine:[],sheet:null};
+let S={phase:"setup",players:[],cats:[],letters:"easy",secs:10,sound:true,used:[],letter:"",rounds:[],scores:[],cat:0,endAt:0,device:"phone",mine:[],sheet:null};
 let message="",ticker=null,spinner=null,audio=null,lastSecond=-1,fresh=false,lock=null;
 
 try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&saved.phase)S=Object.assign(S,saved)}catch(e){}
@@ -92,24 +94,19 @@ if(S.phase==="spin")S.phase="ready";
 if(S.phase==="join")S.phase="setup";
 if(!S.cats.length)drawCats();
 
-// Pontosan 32 jel a 32 sorsolható kategóriához; 0 = saját kategória, 12–15 = az alap négy
+// Pontosan 32 jel a 32 választható kategóriához; 0 = csak az alap négy
 const SIGNS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-function encode(cats){
-  const list=BASE.every((b,i)=>cats[i]===b)?cats.slice(4):cats;
-  return list.map(c=>BASE.includes(c)?"1"+(BASE.indexOf(c)+2):POOL.includes(c)?SIGNS[POOL.indexOf(c)]:"0").join("");
-}
+function encode(cats){return cats.slice(BASE.length).map(c=>SIGNS[POOL.indexOf(c)]).join("")||"0"}
 function decode(text){
-  const code=text.toUpperCase().replace(/O/g,"0").replace(/I/g,"1").replace(/[^A-Z0-9]/g,""),cats=[];
-  for(let i=0;i<code.length;i++){
-    if(code[i]==="1"){const b=BASE[Number(code[++i])-2];if(!b)return null;cats.push(b)}
-    else cats.push(code[i]==="0"?"Saját kategória":POOL[SIGNS.indexOf(code[i])]);
-  }
-  const all=cats.length<=4?BASE.concat(cats):cats;
-  return all.length>=6&&all.length<=8?{code,cats:all}:null;
+  const code=text.toUpperCase().replace(/O/g,"0").replace(/[^A-Z0-9]/g,"");
+  if(code==="0")return {code,cats:BASE.slice()};
+  const signs=[...code];
+  if(!signs.length||signs.length>MAX-BASE.length||new Set(signs).size<signs.length||signs.some(c=>!SIGNS.includes(c)))return null;
+  return {code,cats:BASE.concat(signs.map(c=>POOL[SIGNS.indexOf(c)]))};
 }
 function openSheet(text){
   const found=decode(text);if(!found)return false;
-  if(!S.sheet||S.sheet.code!==found.code)S.sheet={code:found.code,cats:found.cats,letter:"",answers:[],locked:false};
+  if(!S.sheet||S.sheet.code!==found.code)S.sheet={code:found.code,cats:found.cats,answers:[],previous:null};
   S.phase="sheet";return true;
 }
 function fromHash(){const m=/^#kod-([a-z0-9]+)$/i.exec(location.hash);return !!m&&openSheet(m[1])}
@@ -119,16 +116,10 @@ function fields(cats,answers,letter){return cats.map((c,i)=>`<div class="field">
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
 function pick(list){return list[Math.floor(Math.random()*list.length)]}
-function allCats(){return BASE.concat(POOL,S.custom)}
 function drawCats(){
-  const result=S.base?BASE.slice():[];
-  const rest=allCats().filter(c=>!result.includes(c));
-  while(result.length<S.count)result.push(rest.splice(Math.floor(Math.random()*rest.length),1)[0]);
+  const rest=POOL.slice(),result=BASE.slice();
+  while(result.length<MAX)result.push(rest.splice(Math.floor(Math.random()*rest.length),1)[0]);
   S.cats=result;
-}
-function resize(){
-  while(S.cats.length>S.count)S.cats.pop();
-  while(S.cats.length<S.count)S.cats.push(pick(allCats().filter(c=>!S.cats.includes(c))));
 }
 function available(){
   let left=LETTERS[S.letters].filter(l=>!S.used.includes(l));
@@ -165,14 +156,10 @@ join(){
 },
 sheet(){
   const p=S.sheet;
-  if(p.locked){
-    bar.innerHTML=`<button class="side" data-a="unlock">Javítok</button><button class="main" data-a="clean">Következő kör</button>`;
-    return `<h1 tabindex="-1">${p.letter?esc(p.letter)+" betű":"A válaszaid"}</h1><p>Olvasd fel, amikor te jössz. A pontokat a játékot vezető telefonon jelölik.</p><ol class="answers">${p.cats.map((c,i)=>`<li>${i+1}. ${esc(c)}<b>${esc((p.answers[i]||"").trim()||"–")}</b><span class="warn">${esc(wrong(p.answers[i],p.letter))}</span></li>`).join("")}</ol>`;
-  }
-  bar.innerHTML=`<button class="main" data-a="lock">Tollat le!</button>`;
-  return `<h1 tabindex="-1">Írólap</h1><p>Írd be a kisorsolt betűt, aztán a szavakat. Ha elsőként végzel, kiáltsd el magad: kész!</p>
-  <div class="field"><label for="sheetLetter">Betű</label><input type="text" class="one" style="width:5rem" id="sheetLetter" maxlength="2" value="${esc(p.letter)}" autocomplete="off" autocorrect="off" spellcheck="false"></div>
-  ${fields(p.cats,p.answers,p.letter)}<button class="link" data-a="leave">Kilépés a játékból</button>`;
+  bar.innerHTML=`<button class="main" data-a="clean">Új kör, üres lap</button>`;
+  return `<h1 tabindex="-1">Írólap</h1><p>Ha elsőként végzel, kiáltsd el magad: kész!</p>
+  ${p.previous?`<button class="link" data-a="restore">Előző lap visszahozása</button>`:""}
+  ${fields(p.cats,p.answers,"")}<button class="link" data-a="leave">Kilépés a játékból</button>`;
 },
 setup(){
   bar.innerHTML=`<button class="main" data-a="start" ${S.players.length<2?"disabled":""}>${S.players.length<2?"Legalább két játékos kell":"Játék indítása"}</button>`;
@@ -185,12 +172,10 @@ setup(){
   <form data-f="player"><input type="text" id="player" maxlength="20" placeholder="Játékos neve" aria-label="Játékos neve" autocomplete="off"><button class="soft">Hozzáadás</button></form>
   <p class="msg" role="status">${esc(message)}</p>
   <h2>Kategóriák</h2>
-  ${seg("count",[[6,"6 db"],[7,"7 db"],[8,"8 db"]],"Kategóriák száma")}
-  <label class="check"><input type="checkbox" data-c="base" ${S.base?"checked":""}>Az ország, város, fiú, lány mindig benne van</label>
-  <ol class="list">${S.cats.map((c,i)=>`<li><span>${i+1}. ${esc(c)}</span>${S.base&&BASE.includes(c)?"":`<button class="icon" data-a="swap" data-i="${i}" aria-label="${esc(c)} cseréje másikra">${ICON.swap}</button>`}</li>`).join("")}</ol>
-  <p style="margin-top:.8rem"><button class="soft" data-a="draw">Kategóriák újrasorsolása</button></p>
-  <form data-f="custom"><input type="text" id="custom" maxlength="40" placeholder="Saját kategória" aria-label="Saját kategória" autocomplete="off"><button class="soft">Beteszem</button></form>
-  <p class="muted">A saját kategória egy kisorsolt helyére kerül, és később is sorsolható.</p>
+  <p>Az ország, város, fiú és lány mindig benne van. Válasszatok mellé legfeljebb ${MAX-BASE.length} továbbit!</p>
+  <div class="chips">${POOL.map((c,i)=>{const on=S.cats.includes(c);return `<button data-a="toggle" data-i="${i}" aria-pressed="${on}" ${!on&&S.cats.length>=MAX?"disabled":""}>${esc(c)}</button>`}).join("")}</div>
+  <p class="muted" role="status">${S.cats.length-BASE.length} kiválasztva, összesen ${S.cats.length} kategória.</p>
+  <button class="soft" data-a="draw">Sorsolj ${MAX-BASE.length} kategóriát</button>
   <h2>Beállítások</h2>
   <div class="set"><span>Betűk</span>${seg("letters",[["easy","Könnyű"],["mid","Cs, Gy, Sz is"],["all","Mind"]],"Betűk")}</div>
   <div class="set"><span>Ennyi idő marad, ha valaki elkészült</span>${seg("secs",[[5,"5 mp"],[10,"10 mp"],[20,"20 mp"],[30,"30 mp"]],"Visszaszámlálás")}</div>
@@ -199,7 +184,7 @@ setup(){
 ready(){
   const first=!S.rounds.length;
   bar.innerHTML=(first?`<button class="side" data-a="setup">Vissza</button>`:`<button class="side" data-a="end">Játék vége</button>`)+`<button class="main" data-a="spin">Betűsorsolás</button>`;
-  return `<h1 tabindex="-1">${first?(S.device==="phone"?"Csatlakozzanak a többiek":"Rajzoljátok meg az oszlopokat"):"Állás"}</h1>`+(first?(S.device==="phone"?`<p>A többiek nyissák meg ugyanezt az oldalt, koppintsanak a „Csatlakozom kóddal egy játékhoz” gombra, és írják be ezt a kódot:</p>${S.cats.some(c=>S.custom.includes(c))?"<p>A saját kategória nevét mondjátok el nekik, mert az ő telefonjukon csak „Saját kategória” látszik.</p>":""}<p class="code">${encode(S.cats)}</p><h2>Kategóriák</h2>`:"<p>Mindenki ezeket írja a papírja tetejére:</p>")+catList()
+  return `<h1 tabindex="-1">${first?(S.device==="phone"?"Csatlakozzanak a többiek":"Rajzoljátok meg az oszlopokat"):"Állás"}</h1>`+(first?(S.device==="phone"?`<p>A többiek nyissák meg ugyanezt az oldalt, koppintsanak a „Csatlakozom kóddal egy játékhoz” gombra, és írják be ezt a kódot:</p><p class="code">${encode(S.cats)}</p><h2>Kategóriák</h2>`:"<p>Mindenki ezeket írja a papírja tetejére:</p>")+catList()
    :table()+`<button class="link" data-a="fix">Utolsó kör pontjainak javítása</button><h2>Kategóriák</h2>${S.device==="phone"?`<p>Kód a csatlakozáshoz: <b>${encode(S.cats)}</b></p>`:""}${catList()}`);
 },
 spin(){
@@ -261,13 +246,12 @@ function go(phase){
 
 const ACT={
   join(){message="";go("join")},
-  lock(){S.sheet.locked=true;render(true)},
-  unlock(){S.sheet.locked=false;render(true)},
-  clean(){Object.assign(S.sheet,{letter:"",answers:[],locked:false});render(true)},
+  clean(){const p=S.sheet;if(p.answers.some(a=>a&&a.trim()))p.previous=p.answers;p.answers=[];render(true)},
+  restore(){const p=S.sheet;p.answers=p.previous;p.previous=null;render(true)},
   leave(){S.sheet=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}go("setup")},
-  set(d){S[d.k]=d.k==="letters"||d.k==="device"?d.v:Number(d.v);if(d.k==="count")resize();render()},
+  set(d){S[d.k]=d.k==="letters"||d.k==="device"?d.v:Number(d.v);render()},
   delPlayer(d){S.players.splice(d.i,1);message="";render()},
-  swap(d){S.cats[d.i]=pick(allCats().filter(c=>!S.cats.includes(c)));render()},
+  toggle(d){const c=POOL[d.i];if(S.cats.includes(c))S.cats=S.cats.filter(x=>x!==c);else if(S.cats.length<MAX)S.cats.push(c);render()},
   draw(){drawCats();render()},
   start(){S.rounds=[];S.used=[];S.scores=[];message="";go("ready")},
   setup(){go("setup")},
@@ -292,14 +276,14 @@ document.addEventListener("click",e=>{
   const d=Object.assign({},b.dataset);
   ACT[d.a](d);
   // újrarajzolás után a fókusz maradjon ugyanazon a gombon
-  if(["set","point","swap","draw"].includes(d.a)){
+  if(["set","point","toggle","draw"].includes(d.a)){
     const same=[...document.querySelectorAll(`[data-a="${d.a}"]`)].find(x=>x.dataset.i===d.i&&x.dataset.k===d.k&&x.dataset.v===d.v);
     if(same)same.focus({preventScroll:true});
   }
 });
 document.addEventListener("change",e=>{
   const k=e.target.dataset.c;if(!k)return;
-  S[k]=e.target.checked;if(k==="base")drawCats();
+  S[k]=e.target.checked;
   render();document.querySelector(`[data-c="${k}"]`).focus({preventScroll:true});
 });
 document.addEventListener("submit",e=>{
@@ -313,32 +297,20 @@ document.addEventListener("submit",e=>{
   }else if(kind==="player"){
     message=S.players.some(same)?`${value} már szerepel. Írj mellé egy megkülönböztető betűt!`:"";
     if(!message)S.players.push(value);
-  }else{
-    const known=allCats().find(same),name=known||value;
-    if(!known)S.custom.push(name);
-    if(!S.cats.includes(name)){
-      let i=S.cats.length-1;
-      while(i>=0&&(S.custom.includes(S.cats[i])||(S.base&&BASE.includes(S.cats[i]))))i--;
-      S.cats[i<0?S.cats.length-1:i]=name;
-    }
   }
   render();document.getElementById(kind).focus({preventScroll:true});
 });
 document.addEventListener("input",e=>{
   const t=e.target,mine=S.phase!=="sheet";
-  if(t.id==="sheetLetter"){
-    const v=t.value.trim();S.sheet.letter=v?v[0].toLocaleUpperCase("hu")+v.slice(1).toLocaleLowerCase("hu"):"";
-    S.sheet.cats.forEach((c,i)=>{document.getElementById("e"+i).textContent=wrong(S.sheet.answers[i],S.sheet.letter)});
-  }else if(t.dataset.w){
-    const i=Number(t.dataset.w);(mine?S.mine:S.sheet.answers)[i]=t.value;
-    document.getElementById("e"+i).textContent=wrong(t.value,mine?S.letter:S.sheet.letter);
-  }else return;
+  if(!t.dataset.w)return;
+  const i=Number(t.dataset.w);(mine?S.mine:S.sheet.answers)[i]=t.value;
+  if(mine)document.getElementById("e"+i).textContent=wrong(t.value,S.letter);
   save();
 });
 document.addEventListener("keydown",e=>{
-  if(e.key!=="Enter"||e.isComposing||!(e.target.dataset.w||e.target.id==="sheetLetter"))return;
+  if(e.key!=="Enter"||e.isComposing||!e.target.dataset.w)return;
   e.preventDefault();
-  const next=document.getElementById("w"+(e.target.dataset.w?Number(e.target.dataset.w)+1:0));
+  const next=document.getElementById("w"+(Number(e.target.dataset.w)+1));
   if(next)next.focus();else e.target.blur();
 });
 window.addEventListener("hashchange",()=>{if(fromHash())render(true)});
