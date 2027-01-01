@@ -1,1 +1,360 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Ország, város, fiú, lány</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;800&display=swap">
+<style>
+:root{--bg:#fbfdff;--ink:#1b3382;--text:#1d2440;--muted:#56607f;--line:#b9cbe2;--grid:#d5e4f3;--mark:#c9252d;--btn:#1b3382;--btn-t:#fff;--sel:#e3ecfa;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17352c;--ink:#f3f6ee;--text:#eef3ea;--muted:#b3c6ba;--line:#4b6f61;--grid:#234539;--mark:#f6d465;--btn:#f6d465;--btn-t:#1d2b22;--sel:#2a5344;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17352c;--ink:#f3f6ee;--text:#eef3ea;--muted:#b3c6ba;--line:#4b6f61;--grid:#234539;--mark:#f6d465;--btn:#f6d465;--btn-t:#1d2b22;--sel:#2a5344;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1.0625rem/1.5 Andika,"Trebuchet MS",sans-serif}
+main{max-width:34rem;margin:0 auto;padding:1.25rem 1.1rem 7.5rem}
+h1,h2,.letter,.num{font-family:Grandstander,"Comic Sans MS",sans-serif;color:var(--ink);line-height:1.1}
+h1{font-size:2.3rem;font-weight:800;margin:.3rem 0 .4rem;text-wrap:balance}
+h2{font-size:1.35rem;font-weight:800;margin:2rem 0 .6rem}
+h1:focus{outline:none}
+p{margin:.3rem 0 .8rem}.muted{color:var(--muted)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:.8rem 1.1rem calc(.8rem + env(safe-area-inset-bottom,0px));z-index:5}
+.bar>div{max-width:31.8rem;margin:0 auto;display:flex;gap:.6rem}
+.main{flex:1;min-height:3.4rem;border:0;border-radius:.6rem;background:var(--btn);color:var(--btn-t);font-weight:700;font-size:1.15rem}
+.main:disabled{opacity:.45;cursor:default}
+.stop{background:var(--mark);color:var(--bg);font-size:1.5rem}
+.side,.soft{border:2px solid var(--line);background:none;border-radius:.6rem;min-height:2.9rem;padding:.3rem .9rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}
+form{display:flex;gap:.6rem;margin:.7rem 0}
+input[type=text]{flex:1;min-width:0;min-height:2.9rem;padding:.3rem .8rem;border:2px solid var(--line);border-radius:.6rem;background:var(--bg);font-size:1.0625rem}
+ul,ol{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);min-height:3rem;overflow-wrap:anywhere}
+.icon{flex:none;width:2.9rem;height:2.9rem;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.icon svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:flex;border:2px solid var(--line);border-radius:.6rem;overflow:hidden}
+.seg button{flex:1;min-height:2.9rem;border:0;border-left:1px solid var(--line);background:none;padding:.25rem .3rem}
+.seg button:first-child{border-left:0}
+.seg button:focus-visible{outline-offset:-3px}
+.seg [aria-pressed=true]{background:var(--btn);color:var(--btn-t);font-weight:700}
+.set{margin:1.1rem 0}.set>span{display:block;margin-bottom:.3rem}
+.check{display:flex;gap:.7rem;align-items:center;min-height:2.9rem}
+.check input{width:1.4rem;height:1.4rem;accent-color:var(--btn);flex:none}
+.sheet{position:relative;height:min(19rem,44vh);min-height:13rem;margin:.6rem 0 1rem;display:grid;place-items:center;border:2px solid var(--line);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:1.5rem 1.5rem}
+.letter{font-weight:800;font-size:9.5rem;line-height:1;padding-top:.12em;font-variant-numeric:tabular-nums}
+.ring{position:absolute;inset:0;margin:auto;width:15rem;height:13rem;max-height:96%;fill:none;stroke:var(--mark);stroke-width:5;stroke-linecap:round}
+.ring path{stroke-dasharray:1;stroke-dashoffset:0}
+.fresh .ring path{animation:draw .55s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}}
+.cats{columns:2;column-gap:1.4rem}
+.cats li{break-inside:avoid;padding:.35rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.tabs{display:flex;gap:.35rem;margin:.5rem 0 1.2rem}
+.tabs button{flex:1;height:2.75rem;border:2px solid var(--line);background:none;border-radius:.4rem;padding:0}
+.tabs .done{background:var(--sel)}
+.tabs [aria-current]{border-color:var(--mark);font-weight:700}
+.score{margin:0 0 1.1rem}
+.score div:first-child{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.25rem;overflow-wrap:anywhere}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:.5rem .6rem;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child{text-align:left;overflow-wrap:anywhere;min-width:6rem}
+td:last-child,th:last-child{font-weight:700;color:var(--ink)}
+.small .sheet,.sheet.small{height:8.5rem;min-height:0}.sheet.small .letter{font-size:5rem}.sheet.small .ring{width:9rem;height:7.6rem}
+.field{margin:0 0 .9rem}.field label{display:block;margin-bottom:.2rem}.field input{width:100%}
+.warn{color:var(--mark);font-size:.95rem}
+.one{width:5rem;flex:none!important;text-align:center;font-weight:700}
+.code{font-family:Grandstander,"Comic Sans MS",sans-serif;font-weight:800;font-size:2.6rem;letter-spacing:.12em;color:var(--ink);line-height:1.2}
+.qr{width:13rem;max-width:100%;background:#fff;padding:.8rem;border:2px solid var(--line);display:block;margin:.6rem 0}
+.answers li{padding:.5rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.answers b{display:block;font-size:1.3rem;color:var(--ink)}
+.msg{color:var(--mark);min-height:1.5em;margin:0}
+.link{background:none;border:0;padding:.6rem 0;text-decoration:underline;text-underline-offset:.2em;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.fresh .ring path{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="bar"><div id="bar"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+"use strict";
+const BASE=["Ország","Város","Fiú","Lány"];
+const POOL=["Folyó vagy tó","Hegy vagy hegység","Állat","Növény","Étel","Ital","Híres ember","Foglalkozás","Film vagy sorozat","Mesehős","Márka","Sport","Tárgy","Jármű","Ruhadarab","Hangszer","Zenekar vagy énekes","Könyv","Játék","Testrész","Zöldség vagy gyümölcs","Édesség","Szuperképesség","Ami a hűtőben van","Ami a hátizsákban van","Ami büdös","Ami kerek","Ami hangos","Ami a strandon van","Ajándék, aminek senki sem örül","Kifogás, miért nincs lecke","Amit a kutya megeszik"];
+const EASY="A B C D E F G H I J K L M N O P R S T U V Z".split(" ");
+const LETTERS={easy:EASY,mid:EASY.concat("Cs Gy Ny Sz Zs Ö".split(" ")),all:EASY.concat("Cs Gy Ny Sz Ty Zs Ö Ő Ü Ű Q W X Y".split(" "))};
+const KEY="orszag-varos-1",POINTS=[0,5,10,20];
+const app=document.getElementById("app"),bar=document.getElementById("bar");
+let S={phase:"setup",players:[],cats:[],count:7,base:true,custom:[],letters:"easy",secs:10,sound:true,used:[],letter:"",rounds:[],scores:[],cat:0,endAt:0,device:"phone",mine:[],sheet:null};
+let message="",ticker=null,spinner=null,audio=null,lastSecond=-1,fresh=false,lock=null;
 
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&saved.phase)S=Object.assign(S,saved)}catch(e){}
+if(S.phase==="spin")S.phase="ready";
+if(S.phase==="join")S.phase="setup";
+if(!S.cats.length)drawCats();
+
+const LINK=location.href.split("#")[0];
+// Pontosan 32 jel a 32 sorsolható kategóriához; 0 = saját kategória, 12–15 = az alap négy
+const SIGNS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function encode(cats){
+  const list=BASE.every((b,i)=>cats[i]===b)?cats.slice(4):cats;
+  return list.map(c=>BASE.includes(c)?"1"+(BASE.indexOf(c)+2):POOL.includes(c)?SIGNS[POOL.indexOf(c)]:"0").join("");
+}
+function decode(text){
+  const code=text.toUpperCase().replace(/O/g,"0").replace(/I/g,"1").replace(/[^A-Z0-9]/g,""),cats=[];
+  for(let i=0;i<code.length;i++){
+    if(code[i]==="1"){const b=BASE[Number(code[++i])-2];if(!b)return null;cats.push(b)}
+    else cats.push(code[i]==="0"?"Saját kategória":POOL[SIGNS.indexOf(code[i])]);
+  }
+  const all=cats.length<=4?BASE.concat(cats):cats;
+  return all.length>=6&&all.length<=8?{code,cats:all}:null;
+}
+function openSheet(text){
+  const found=decode(text);if(!found)return false;
+  if(!S.sheet||S.sheet.code!==found.code)S.sheet={code:found.code,cats:found.cats,letter:"",answers:[],locked:false};
+  S.phase="sheet";return true;
+}
+function fromHash(){const m=/^#kod-([a-z0-9]+)$/i.exec(location.hash);return !!m&&openSheet(m[1])}
+function plain(t){return t.trim().toLocaleLowerCase("hu").replace(/[áéíóőúű]/g,c=>({"á":"a","é":"e","í":"i","ó":"o","ő":"ö","ú":"u","ű":"ü"})[c])}
+function wrong(answer,letter){return answer&&answer.trim()&&letter&&!plain(answer).startsWith(plain(letter))?`Nem ${letter} betűvel kezdődik`:""}
+function fields(cats,answers,letter){return cats.map((c,i)=>`<div class="field"><label for="w${i}">${i+1}. ${esc(c)}</label><input type="text" id="w${i}" data-w="${i}" maxlength="60" value="${esc(answers[i]||"")}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><span class="warn" id="e${i}">${esc(wrong(answers[i],letter))}</span></div>`).join("")}
+function qr(code){
+  try{const q=qrcode(0,"M");q.addData(LINK+"#kod-"+code);q.make();
+    const n=q.getModuleCount();let d="";
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
+    return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR-kód a csatlakozáshoz" shape-rendering="crispEdges"><path fill="#000" d="${d}"/></svg>`}catch(e){return ""}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
+function pick(list){return list[Math.floor(Math.random()*list.length)]}
+function allCats(){return BASE.concat(POOL,S.custom)}
+function drawCats(){
+  const result=S.base?BASE.slice():[];
+  const rest=allCats().filter(c=>!result.includes(c));
+  while(result.length<S.count)result.push(rest.splice(Math.floor(Math.random()*rest.length),1)[0]);
+  S.cats=result;
+}
+function resize(){
+  while(S.cats.length>S.count)S.cats.pop();
+  while(S.cats.length<S.count)S.cats.push(pick(allCats().filter(c=>!S.cats.includes(c))));
+}
+function available(){
+  let left=LETTERS[S.letters].filter(l=>!S.used.includes(l));
+  if(!left.length){S.used=[];left=LETTERS[S.letters]}
+  return left;
+}
+function roundTotal(scores,player){return scores.reduce((sum,cat)=>sum+(cat[player]||0),0)}
+function total(player){return S.rounds.reduce((sum,r)=>sum+roundTotal(r.scores,player),0)}
+function beep(freq,length){
+  if(!S.sound||!audio)return;
+  try{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+    o.frequency.value=freq;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+length);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+length)}catch(e){}
+}
+function unlockAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}}
+async function keepAwake(){try{if(!lock||lock.released)lock=await navigator.wakeLock.request("screen")}catch(e){}}
+
+const ICON={swap:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5M4 13a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/></svg>',
+x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+function seg(name,options,label){return `<div class="seg" role="group" aria-label="${label}">`+options.map(([v,t])=>`<button data-a="set" data-k="${name}" data-v="${v}" aria-pressed="${String(S[name])===String(v)}">${t}</button>`).join("")+"</div>"}
+function catList(){return `<ol class="cats">${S.cats.map((c,i)=>`<li>${i+1}. ${esc(c)}</li>`).join("")}</ol>`}
+function sheet(text,ring){return `<div class="sheet ${S.device==="phone"?"small":""} ${ring&&fresh?"fresh":""}"><span class="letter" id="letter">${text}</span>${ring?'<svg class="ring" viewBox="0 0 240 208" aria-hidden="true"><path pathLength="1" d="M150 14C70 2 12 46 14 108c2 60 58 90 118 86 62-4 98-46 94-98C222 42 168 8 96 24"/></svg>':""}</div>`}
+function table(){
+  const order=S.players.map((p,i)=>i).sort((a,b)=>total(b)-total(a));
+  return `<div class="wrap"><table><thead><tr><th scope="col">Játékos</th>${S.rounds.map(r=>`<th scope="col">${r.letter}</th>`).join("")}<th scope="col">Össz.</th></tr></thead><tbody>${order.map(i=>`<tr><th scope="row">${esc(S.players[i])}</th>${S.rounds.map(r=>`<td>${roundTotal(r.scores,i)}</td>`).join("")}<td>${total(i)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+const VIEW={
+join(){
+  bar.innerHTML=`<button class="main" data-a="setup">Vissza</button>`;
+  return `<h1 tabindex="-1">Csatlakozás</h1><p>A kódot a játékot vezető telefon mutatja.</p>
+  <form data-f="code"><input type="text" id="code" maxlength="16" placeholder="Kód" aria-label="Kód" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="soft">Csatlakozás</button></form>
+  <p class="msg" role="status">${esc(message)}</p>`;
+},
+sheet(){
+  const p=S.sheet;
+  if(p.locked){
+    bar.innerHTML=`<button class="side" data-a="unlock">Javítok</button><button class="main" data-a="clean">Következő kör</button>`;
+    return `<h1 tabindex="-1">${p.letter?esc(p.letter)+" betű":"A válaszaid"}</h1><p>Olvasd fel, amikor te jössz. A pontokat a játékot vezető telefonon jelölik.</p><ol class="answers">${p.cats.map((c,i)=>`<li>${i+1}. ${esc(c)}<b>${esc((p.answers[i]||"").trim()||"–")}</b><span class="warn">${esc(wrong(p.answers[i],p.letter))}</span></li>`).join("")}</ol>`;
+  }
+  bar.innerHTML=`<button class="main" data-a="lock">Tollat le!</button>`;
+  return `<h1 tabindex="-1">Írólap</h1><p>Írd be a kisorsolt betűt, aztán a szavakat. Ha elsőként végzel, kiáltsd el magad: kész!</p>
+  <div class="field"><label for="sheetLetter">Betű</label><input type="text" class="one" style="width:5rem" id="sheetLetter" maxlength="2" value="${esc(p.letter)}" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+  ${fields(p.cats,p.answers,p.letter)}<button class="link" data-a="leave">Kilépés a játékból</button>`;
+},
+setup(){
+  bar.innerHTML=`<button class="main" data-a="start" ${S.players.length<2?"disabled":""}>${S.players.length<2?"Legalább két játékos kell":"Játék indítása"}</button>`;
+  return `<h1 tabindex="-1">Ország, város, fiú, lány</h1>
+  <p>Egy telefon vezeti a játékot: sorsol, mér és számolja a pontokat.</p>
+  <button class="soft" data-a="join">Csatlakozom kóddal egy játékhoz</button>
+  <div class="set"><span>Mibe írtok?</span>${seg("device",[["phone","Telefonba"],["paper","Papírra"]],"Mibe írtok")}</div>
+  <h2>Játékosok</h2>
+  <ul class="list">${S.players.map((p,i)=>`<li>${esc(p)}<button class="icon" data-a="delPlayer" data-i="${i}" aria-label="${esc(p)} törlése">${ICON.x}</button></li>`).join("")}</ul>
+  <form data-f="player"><input type="text" id="player" maxlength="20" placeholder="Játékos neve" aria-label="Játékos neve" autocomplete="off"><button class="soft">Hozzáadás</button></form>
+  <p class="msg" role="status">${esc(message)}</p>
+  <h2>Kategóriák</h2>
+  ${seg("count",[[6,"6 db"],[7,"7 db"],[8,"8 db"]],"Kategóriák száma")}
+  <label class="check"><input type="checkbox" data-c="base" ${S.base?"checked":""}>Az ország, város, fiú, lány mindig benne van</label>
+  <ol class="list">${S.cats.map((c,i)=>`<li><span>${i+1}. ${esc(c)}</span>${S.base&&BASE.includes(c)?"":`<button class="icon" data-a="swap" data-i="${i}" aria-label="${esc(c)} cseréje másikra">${ICON.swap}</button>`}</li>`).join("")}</ol>
+  <p style="margin-top:.8rem"><button class="soft" data-a="draw">Kategóriák újrasorsolása</button></p>
+  <form data-f="custom"><input type="text" id="custom" maxlength="40" placeholder="Saját kategória" aria-label="Saját kategória" autocomplete="off"><button class="soft">Beteszem</button></form>
+  <p class="muted">A saját kategória egy kisorsolt helyére kerül, és később is sorsolható.</p>
+  <h2>Beállítások</h2>
+  <div class="set"><span>Betűk</span>${seg("letters",[["easy","Könnyű"],["mid","Cs, Gy, Sz is"],["all","Mind"]],"Betűk")}</div>
+  <div class="set"><span>Ennyi idő marad, ha valaki elkészült</span>${seg("secs",[[5,"5 mp"],[10,"10 mp"],[20,"20 mp"],[30,"30 mp"]],"Visszaszámlálás")}</div>
+  <label class="check"><input type="checkbox" data-c="sound" ${S.sound?"checked":""}>Hangjelzés</label>`;
+},
+ready(){
+  const first=!S.rounds.length;
+  bar.innerHTML=(first?`<button class="side" data-a="setup">Vissza</button>`:`<button class="side" data-a="end">Játék vége</button>`)+`<button class="main" data-a="spin">Betűsorsolás</button>`;
+  return `<h1 tabindex="-1">${first?(S.device==="phone"?"Csatlakozzanak a többiek":"Rajzoljátok meg az oszlopokat"):"Állás"}</h1>`+(first?(S.device==="phone"?`<p>A többiek ${window.qrcode?"olvassák be a QR-kódot, vagy ":""}nyissák meg ezt a címet, és írják be a kódot: <b style="overflow-wrap:anywhere">${esc(LINK.replace(/^https?:\/\//,""))}</b></p>${qr(encode(S.cats))}${S.cats.some(c=>S.custom.includes(c))?"<p>A saját kategória nevét mondjátok el nekik, mert az ő telefonjukon csak „Saját kategória” látszik.</p>":""}<p>Kód</p><p class="code">${encode(S.cats)}</p><h2>Kategóriák</h2>`:"<p>Mindenki ezeket írja a papírja tetejére:</p>")+catList()
+   :table()+`<button class="link" data-a="fix">Utolsó kör pontjainak javítása</button><h2>Kategóriák</h2>${S.device==="phone"?`<p>Kód a csatlakozáshoz: <b>${encode(S.cats)}</b></p>`:""}${catList()}`);
+},
+spin(){
+  bar.innerHTML=`<button class="main stop" data-a="stop">Stop!</button>`;
+  return `<h1 tabindex="-1">${S.rounds.length+1}. kör</h1>${sheet("?",false)}<p>Valaki nyomja meg a stopot!</p>`;
+},
+write(){
+  bar.innerHTML=`<button class="main" data-a="finish">Kész vagyok!</button>`;
+  return `<h1 tabindex="-1">Írjatok!</h1>${sheet(S.letter,true)}${S.device==="phone"?fields(S.cats,S.mine,S.letter):catList()}<button class="link" data-a="reroll">Másik betűt kérünk</button>`;
+},
+count(){
+  bar.innerHTML=`<button class="main" data-a="score">Mindenki kész (<span id="left"></span>)</button>`;
+  return `<h1 tabindex="-1">Siessetek, ${S.letter} betű!</h1>${sheet(Math.max(0,Math.ceil((S.endAt-Date.now())/1000)),false)}${S.device==="phone"?fields(S.cats,S.mine,S.letter):catList()}`;
+},
+score(){
+  const last=S.cat===S.cats.length-1,row=S.scores[S.cat];
+  bar.innerHTML=(S.cat?`<button class="side" data-a="prev">Vissza</button>`:"")+`<button class="main" data-a="${last?"close":"next"}">${last?"Kör lezárása":"Következő kategória"}</button>`;
+  return `<p style="margin:0">Tollat le! ${S.letter} betű, pontozás</p>
+  <nav class="tabs" aria-label="Kategóriák">${S.cats.map((c,i)=>`<button data-a="tab" data-i="${i}" aria-label="${esc(c)}" class="${S.players.every((p,j)=>S.scores[i][j]!=null)?"done":""}" ${i===S.cat?'aria-current="step"':""}>${i+1}</button>`).join("")}</nav>
+  <h1 tabindex="-1">${esc(S.cats[S.cat])}</h1>
+  <p class="muted">10: egyedi válasz. 5: másnak is ez van. 20: csak ő írt bármit. Ha nem jelöltök semmit, az 0.</p>
+  ${S.device==="phone"&&S.mine[S.cat]?`<p>Ezen a telefonon: <b>${esc(S.mine[S.cat])}</b> <span class="warn">${wrong(S.mine[S.cat],S.letter)}</span></p>`:""}
+  ${S.players.map((p,j)=>`<div class="score"><div><b>${esc(p)}</b><span class="muted">ebben a körben ${roundTotal(S.scores,j)}</span></div><div class="seg" role="group" aria-label="${esc(p)} pontja">${POINTS.map(v=>`<button data-a="point" data-i="${j}" data-v="${v}" aria-pressed="${row[j]===v}">${v}</button>`).join("")}</div></div>`).join("")}`;
+},
+end(){
+  bar.innerHTML=`<button class="side" data-a="resume">Mégis folytatjuk</button><button class="main" data-a="again">Új játék</button>`;
+  const best=Math.max(...S.players.map((p,i)=>total(i))),winners=S.players.filter((p,i)=>total(i)===best);
+  return `<h1 tabindex="-1">${winners.length>1?"Döntetlen: "+esc(winners.join(", ")):esc(winners[0])+" nyert!"}</h1><p>${best} ponttal, ${S.rounds.length} kör után.</p>${table()}`;
+}};
+
+function render(moved){
+  clearInterval(ticker);clearInterval(spinner);
+  app.innerHTML=VIEW[S.phase]();
+  if(moved){window.scrollTo(0,0);app.querySelector("h1").focus({preventScroll:true})}
+  if(S.phase==="spin"){
+    const left=available();S.letter=pick(left);
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches)spinner=setInterval(()=>{
+      const others=left.filter(l=>l!==S.letter);S.letter=pick(others.length?others:left);
+      document.getElementById("letter").textContent=S.letter;
+    },75);
+  }
+  if(S.phase==="count"){lastSecond=-1;ticker=setInterval(tick,100);tick()}
+  if(S.phase!=="setup"&&S.phase!=="join")keepAwake();
+  save();
+}
+function tick(){
+  const left=Math.max(0,Math.ceil((S.endAt-Date.now())/1000));
+  if(left===lastSecond)return;
+  lastSecond=left;
+  if(!left){beep(330,.9);try{navigator.vibrate&&navigator.vibrate(400)}catch(e){}go("score");return}
+  document.getElementById("letter").textContent=left;document.getElementById("left").textContent=left;
+  beep(left<=3?880:600,.12);
+}
+function go(phase){
+  S.phase=phase;
+  if(phase==="score"&&S.scores.length!==S.cats.length){S.scores=S.cats.map(()=>S.players.map(()=>null));S.cat=0}
+  render(true);
+}
+
+const ACT={
+  join(){message="";go("join")},
+  lock(){S.sheet.locked=true;render(true)},
+  unlock(){S.sheet.locked=false;render(true)},
+  clean(){Object.assign(S.sheet,{letter:"",answers:[],locked:false});render(true)},
+  leave(){S.sheet=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}go("setup")},
+  set(d){S[d.k]=d.k==="letters"||d.k==="device"?d.v:Number(d.v);if(d.k==="count")resize();render()},
+  delPlayer(d){S.players.splice(d.i,1);message="";render()},
+  swap(d){S.cats[d.i]=pick(allCats().filter(c=>!S.cats.includes(c)));render()},
+  draw(){drawCats();render()},
+  start(){S.rounds=[];S.used=[];S.scores=[];message="";go("ready")},
+  setup(){go("setup")},
+  spin(){S.scores=[];go("spin")},
+  stop(){S.used.push(S.letter);S.mine=[];fresh=true;beep(760,.2);go("write");fresh=false},
+  reroll(){go("spin")},
+  finish(){S.endAt=Date.now()+S.secs*1000;go("count")},
+  score(){go("score")},
+  tab(d){S.cat=Number(d.i);render(true)},
+  prev(){S.cat--;render(true)},
+  next(){S.cat++;render(true)},
+  point(d){const r=S.scores[S.cat],v=Number(d.v);r[d.i]=r[d.i]===v?null:v;render()},
+  close(){S.rounds.push({letter:S.letter,scores:S.scores});S.scores=[];go("ready")},
+  fix(){const r=S.rounds.pop();S.mine=[];S.letter=r.letter;S.scores=r.scores;S.cat=0;go("score")},
+  end(){go("end")},
+  resume(){go("ready")},
+  again(){S.rounds=[];S.used=[];drawCats();go("setup")}
+};
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b||b.disabled)return;
+  unlockAudio();
+  const d=Object.assign({},b.dataset);
+  ACT[d.a](d);
+  // újrarajzolás után a fókusz maradjon ugyanazon a gombon
+  if(["set","point","swap","draw"].includes(d.a)){
+    const same=[...document.querySelectorAll(`[data-a="${d.a}"]`)].find(x=>x.dataset.i===d.i&&x.dataset.k===d.k&&x.dataset.v===d.v);
+    if(same)same.focus({preventScroll:true});
+  }
+});
+document.addEventListener("change",e=>{
+  const k=e.target.dataset.c;if(!k)return;
+  S[k]=e.target.checked;if(k==="base")drawCats();
+  render();document.querySelector(`[data-c="${k}"]`).focus({preventScroll:true});
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  const kind=e.target.dataset.f,value=document.getElementById(kind).value.trim();
+  if(!value)return;
+  const same=x=>x.toLocaleLowerCase("hu")===value.toLocaleLowerCase("hu");
+  if(kind==="code"){
+    if(openSheet(value)){message="";render(true);return}
+    message="Ilyen kód nincs. Nézd meg újra a játékot vezető telefonon!";
+  }else if(kind==="player"){
+    message=S.players.some(same)?`${value} már szerepel. Írj mellé egy megkülönböztető betűt!`:"";
+    if(!message)S.players.push(value);
+  }else{
+    const known=allCats().find(same),name=known||value;
+    if(!known)S.custom.push(name);
+    if(!S.cats.includes(name)){
+      let i=S.cats.length-1;
+      while(i>=0&&(S.custom.includes(S.cats[i])||(S.base&&BASE.includes(S.cats[i]))))i--;
+      S.cats[i<0?S.cats.length-1:i]=name;
+    }
+  }
+  render();document.getElementById(kind).focus({preventScroll:true});
+});
+document.addEventListener("input",e=>{
+  const t=e.target,mine=S.phase!=="sheet";
+  if(t.id==="sheetLetter"){
+    const v=t.value.trim();S.sheet.letter=v?v[0].toLocaleUpperCase("hu")+v.slice(1).toLocaleLowerCase("hu"):"";
+    S.sheet.cats.forEach((c,i)=>{document.getElementById("e"+i).textContent=wrong(S.sheet.answers[i],S.sheet.letter)});
+  }else if(t.dataset.w){
+    const i=Number(t.dataset.w);(mine?S.mine:S.sheet.answers)[i]=t.value;
+    document.getElementById("e"+i).textContent=wrong(t.value,mine?S.letter:S.sheet.letter);
+  }else return;
+  save();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||e.isComposing||!(e.target.dataset.w||e.target.id==="sheetLetter"))return;
+  e.preventDefault();
+  const next=document.getElementById("w"+(e.target.dataset.w?Number(e.target.dataset.w)+1:0));
+  if(next)next.focus();else e.target.blur();
+});
+window.addEventListener("hashchange",()=>{if(fromHash())render(true)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.phase!=="setup")keepAwake()});
+fromHash();
+render();
+</script>
+</body>
+</html>
