@@ -83,17 +83,20 @@ function loadState() {
       return {
         usedIds: new Set(saved.usedIds.filter((id) => wordsById.has(id))),
         currentIds: saved.currentIds.filter((id) => wordsById.has(id)),
+        // Régi mentésben még nincs előzmény: ott az eddig kihúzott szavak számítanak látottnak
+        seenIds: (Array.isArray(saved.seenIds) ? saved.seenIds : saved.usedIds).filter((id) => wordsById.has(id)),
       };
     }
   } catch { /* nincs elérhető mentés: új pakli */ }
-  return { usedIds: new Set(), currentIds: [] };
+  return { usedIds: new Set(), currentIds: [], seenIds: [] };
 }
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ usedIds: [...state.usedIds], currentIds: state.currentIds }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ usedIds: [...state.usedIds], currentIds: state.currentIds, seenIds: state.seenIds }));
   } catch { /* mentés nélkül is játszható */ }
 }
-let state = { usedIds: new Set(), currentIds: [] };
+// seenIds: minden valaha látott szó, a legrégebben látottal elöl; az újrakeverés nem törli
+let state = { usedIds: new Set(), currentIds: [], seenIds: [] };
 
 function unusedWords(activity) {
   return WORDS.filter((word) => word.activity === activity && !state.usedIds.has(word.id));
@@ -101,12 +104,27 @@ function unusedWords(activity) {
 function remainingCards() {
   return Math.min(...ACTIVITIES.map((activity) => unusedWords(activity).length));
 }
+// Előbb a még sosem látott szavak, aztán a legrégebben látottak fele közül véletlenszerűen
+function freshestCandidates(activity) {
+  const unused = unusedWords(activity);
+  const lastSeenAt = new Map(state.seenIds.map((id, index) => [id, index]));
+  const neverSeen = unused.filter((word) => !lastSeenAt.has(word.id));
+  if (neverSeen.length > 0) return neverSeen;
+  return unused
+    .sort((first, second) => lastSeenAt.get(first.id) - lastSeenAt.get(second.id))
+    .slice(0, Math.ceil(unused.length / 2));
+}
+function markSeen(id) {
+  state.seenIds = state.seenIds.filter((seenId) => seenId !== id);
+  state.seenIds.push(id);
+}
 function drawCard() {
   if (remainingCards() === 0) state.usedIds.clear();
   state.currentIds = ACTIVITIES.map((activity) => {
-    const candidates = unusedWords(activity);
+    const candidates = freshestCandidates(activity);
     const word = candidates[Math.floor(Math.random() * candidates.length)];
     state.usedIds.add(word.id);
+    markSeen(word.id);
     return word.id;
   });
   saveState();
@@ -150,7 +168,7 @@ function cancelReshuffle() {
   reshuffleButton.textContent = "Újrakeverés";
 }
 function reshuffle() {
-  state = { usedIds: new Set(), currentIds: [] };
+  state = { usedIds: new Set(), currentIds: [], seenIds: state.seenIds };
   saveState();
   render(false);
 }
