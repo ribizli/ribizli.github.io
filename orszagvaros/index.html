@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>Ország, város, fiú, lány</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;800&display=swap">
 <style>
 :root{--bg:#fbfdff;--ink:#1b3382;--text:#1d2440;--muted:#56607f;--line:#b9cbe2;--grid:#d5e4f3;--mark:#c9252d;--btn:#1b3382;--btn-t:#fff;--sel:#e3ecfa;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -12,9 +11,9 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#17352c;--ink:#f3f6ee;--text:#eef3ea;--muted:#b3c6ba;--line:#4b6f61;--grid:#234539;--mark:#f6d465;--btn:#f6d465;--btn-t:#1d2b22;--sel:#2a5344;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:1.0625rem/1.5 Andika,"Trebuchet MS",sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:1.0625rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:34rem;margin:0 auto;padding:1.25rem 1.1rem 7.5rem}
-h1,h2,.letter,.num{font-family:Grandstander,"Comic Sans MS",sans-serif;color:var(--ink);line-height:1.1}
+h1,h2,.letter,.num{color:var(--ink);line-height:1.1}
 h1{font-size:2.3rem;font-weight:800;margin:.3rem 0 .4rem;text-wrap:balance}
 h2{font-size:1.35rem;font-weight:800;margin:2rem 0 .6rem}
 h1:focus{outline:none}
@@ -67,8 +66,7 @@ td:last-child,th:last-child{font-weight:700;color:var(--ink)}
 .field{margin:0 0 .9rem}.field label{display:block;margin-bottom:.2rem}.field input{width:100%}
 .warn{color:var(--mark);font-size:.95rem}
 .one{width:5rem;flex:none!important;text-align:center;font-weight:700}
-.code{font-family:Grandstander,"Comic Sans MS",sans-serif;font-weight:800;font-size:2.6rem;letter-spacing:.12em;color:var(--ink);line-height:1.2}
-.qr{width:13rem;max-width:100%;background:#fff;padding:.8rem;border:2px solid var(--line);display:block;margin:.6rem 0}
+.code{font-weight:800;font-size:2.6rem;letter-spacing:.12em;color:var(--ink);line-height:1.2}
 .answers li{padding:.5rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.answers b{display:block;font-size:1.3rem;color:var(--ink)}
 .msg{color:var(--mark);min-height:1.5em;margin:0}
 .link{background:none;border:0;padding:.6rem 0;text-decoration:underline;text-underline-offset:.2em;color:var(--ink)}
@@ -78,7 +76,6 @@ td:last-child,th:last-child{font-weight:700;color:var(--ink)}
 <body>
 <main id="app"></main>
 <div class="bar"><div id="bar"></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 "use strict";
 const BASE=["Ország","Város","Fiú","Lány"];
@@ -95,7 +92,6 @@ if(S.phase==="spin")S.phase="ready";
 if(S.phase==="join")S.phase="setup";
 if(!S.cats.length)drawCats();
 
-const LINK=location.href.split("#")[0];
 // Pontosan 32 jel a 32 sorsolható kategóriához; 0 = saját kategória, 12–15 = az alap négy
 const SIGNS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function encode(cats){
@@ -120,12 +116,6 @@ function fromHash(){const m=/^#kod-([a-z0-9]+)$/i.exec(location.hash);return !!m
 function plain(t){return t.trim().toLocaleLowerCase("hu").replace(/[áéíóőúű]/g,c=>({"á":"a","é":"e","í":"i","ó":"o","ő":"ö","ú":"u","ű":"ü"})[c])}
 function wrong(answer,letter){return answer&&answer.trim()&&letter&&!plain(answer).startsWith(plain(letter))?`Nem ${letter} betűvel kezdődik`:""}
 function fields(cats,answers,letter){return cats.map((c,i)=>`<div class="field"><label for="w${i}">${i+1}. ${esc(c)}</label><input type="text" id="w${i}" data-w="${i}" maxlength="60" value="${esc(answers[i]||"")}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><span class="warn" id="e${i}">${esc(wrong(answers[i],letter))}</span></div>`).join("")}
-function qr(code){
-  try{const q=qrcode(0,"M");q.addData(LINK+"#kod-"+code);q.make();
-    const n=q.getModuleCount();let d="";
-    for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
-    return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR-kód a csatlakozáshoz" shape-rendering="crispEdges"><path fill="#000" d="${d}"/></svg>`}catch(e){return ""}
-}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
 function pick(list){return list[Math.floor(Math.random()*list.length)]}
@@ -209,7 +199,7 @@ setup(){
 ready(){
   const first=!S.rounds.length;
   bar.innerHTML=(first?`<button class="side" data-a="setup">Vissza</button>`:`<button class="side" data-a="end">Játék vége</button>`)+`<button class="main" data-a="spin">Betűsorsolás</button>`;
-  return `<h1 tabindex="-1">${first?(S.device==="phone"?"Csatlakozzanak a többiek":"Rajzoljátok meg az oszlopokat"):"Állás"}</h1>`+(first?(S.device==="phone"?`<p>A többiek ${window.qrcode?"olvassák be a QR-kódot, vagy ":""}nyissák meg ezt a címet, és írják be a kódot: <b style="overflow-wrap:anywhere">${esc(LINK.replace(/^https?:\/\//,""))}</b></p>${qr(encode(S.cats))}${S.cats.some(c=>S.custom.includes(c))?"<p>A saját kategória nevét mondjátok el nekik, mert az ő telefonjukon csak „Saját kategória” látszik.</p>":""}<p>Kód</p><p class="code">${encode(S.cats)}</p><h2>Kategóriák</h2>`:"<p>Mindenki ezeket írja a papírja tetejére:</p>")+catList()
+  return `<h1 tabindex="-1">${first?(S.device==="phone"?"Csatlakozzanak a többiek":"Rajzoljátok meg az oszlopokat"):"Állás"}</h1>`+(first?(S.device==="phone"?`<p>A többiek nyissák meg ugyanezt az oldalt, koppintsanak a „Csatlakozom kóddal egy játékhoz” gombra, és írják be ezt a kódot:</p>${S.cats.some(c=>S.custom.includes(c))?"<p>A saját kategória nevét mondjátok el nekik, mert az ő telefonjukon csak „Saját kategória” látszik.</p>":""}<p class="code">${encode(S.cats)}</p><h2>Kategóriák</h2>`:"<p>Mindenki ezeket írja a papírja tetejére:</p>")+catList()
    :table()+`<button class="link" data-a="fix">Utolsó kör pontjainak javítása</button><h2>Kategóriák</h2>${S.device==="phone"?`<p>Kód a csatlakozáshoz: <b>${encode(S.cats)}</b></p>`:""}${catList()}`);
 },
 spin(){
